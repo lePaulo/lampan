@@ -1,5 +1,7 @@
 package com.egron.lampan
 
+import com.egron.lampan.raop.AirPlayDevice
+
 /** Default RTSP port used when an address carries no explicit port. */
 internal const val DEFAULT_AIRPLAY_PORT = 7000
 
@@ -37,3 +39,19 @@ internal fun parseIpAndPort(rawIp: String): Pair<String, Int> {
         else -> trimmed to DEFAULT_AIRPLAY_PORT
     }
 }
+
+/**
+ * Formats a host and port as the "host:port" string receivers are stored and
+ * connected with. An IPv6 host is bracketed, because its own colons otherwise
+ * read as a port separator — the value that used to be stored as an unusable
+ * "2001:861:...:fd6:5000".
+ */
+internal fun formatReceiverAddress(host: String, port: Int): String {
+    val trimmed = host.trim()
+    return if (trimmed.contains(':')) "[$trimmed]:$port" else "$trimmed:$port"
+}
+
+/** Formats an [AirPlayDevice] with one of its ports. */
+internal fun formatReceiverAddress(device: AirPlayDevice, port: Int): String =
+    formatReceiverAddress(device.ip, port)
+

@@ -223,7 +223,7 @@ class AudioCaptureService : Service() {
             val mpManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val mediaProjection = mpManager.getMediaProjection(resultCode, data) ?: throw Exception("MediaProjection denied or null")
 
-            val receiver = "$host:$port"
+            val receiver = formatReceiverAddress(host, port)
             val requestedReceivers = receiverAddresses.ifEmpty { listOf(receiver) }.distinct()
             sendStatusBroadcast(
                 if (requestedReceivers.size > 1) {

@@ -109,7 +109,7 @@ class PreferencesManager(context: Context) {
 
     fun saveAirPlayCapabilities(device: AirPlayDevice, networkName: String? = null) {
         val receivers = listOfNotNull(device.airPlay1Port, device.airPlay2Port)
-            .map { port -> "${device.ip}:$port" }
+            .map { port -> formatReceiverAddress(device, port) }
         // Discovery returns fresh capability records. Keep an explicit user
         // choice when the same device is scanned again.
         val protocolPreference = device.protocolPreference ?: receivers
