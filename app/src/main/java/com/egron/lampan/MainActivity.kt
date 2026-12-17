@@ -2353,12 +2353,4 @@ private fun setGroupReceiverDelays(context: Context, delaysMs: Map<String, Int>)
     context.startService(intent)
 }
 
-// Helper function to parse IP and optional port
-private fun parseIpAndPort(rawIp: String): Pair<String, Int> {
-    val parts = rawIp.split(":")
-    return if (parts.size == 2) {
-        Pair(parts[0].trim(), parts[1].trim().toIntOrNull() ?: 7000)
-    } else {
-        Pair(rawIp.trim(), 7000) // Default port 7000
-    }
-}
+// parseIpAndPort lives in ReceiverAddress.kt so it can be unit tested.

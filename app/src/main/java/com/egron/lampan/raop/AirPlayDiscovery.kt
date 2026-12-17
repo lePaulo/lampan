@@ -8,6 +8,7 @@ import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import java.net.Inet4Address
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
@@ -235,7 +236,11 @@ class AirPlayDiscovery(context: Context) {
 
     private fun NsdServiceInfo.toDevice(kind: ServiceKind): AirPlayDevice? {
         val address = if (Build.VERSION.SDK_INT >= 34) {
-            hostAddresses.firstOrNull()
+            // Prefer IPv4: senders connect with a host:port string, and a bare
+            // IPv6 address is ambiguous there (its own colons look like a port
+            // separator). Receivers that publish IPv6 first stay reachable.
+            hostAddresses.firstOrNull { it is Inet4Address }
+                ?: hostAddresses.firstOrNull()
         } else {
             @Suppress("DEPRECATION")
             host
