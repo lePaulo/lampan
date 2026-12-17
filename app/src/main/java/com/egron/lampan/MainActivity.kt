@@ -226,12 +226,12 @@ private fun aggregateReceiverReachability(
 
 private fun normalizedReceiverAddress(rawAddress: String): String {
     val (host, port) = parseIpAndPort(rawAddress)
-    return if (host.isEmpty()) "" else "$host:$port"
+    return if (host.isEmpty()) "" else formatReceiverAddress(host, port)
 }
 
 private fun preferredReceiverAddress(device: AirPlayDevice): String {
     val port = requireNotNull(device.portFor(device.preferredProtocol))
-    return "${device.ip}:$port"
+    return formatReceiverAddress(device, port)
 }
 
 @Composable
@@ -387,7 +387,7 @@ fun MainScreen(
             hasSavedAirPlay2Password = false
             airPlay2Password = ""
         } else {
-            val receiver = "$host:$port"
+            val receiver = formatReceiverAddress(host, port)
             try {
                 val (hasPairing, savedPassword) = withContext(Dispatchers.IO) {
                     airPlay2CredentialStore.contains(receiver) to
@@ -639,7 +639,7 @@ fun MainScreen(
                 TextButton(
                     onClick = {
                         val (host, port) = parseIpAndPort(ipAddress)
-                        val receiver = "$host:$port"
+                        val receiver = formatReceiverAddress(host, port)
                         airPlay2CredentialStore.remove(receiver)
                         airPlay2CredentialStore.removePassword(receiver)
                         hasSavedAirPlay2Pairing = false
@@ -1050,7 +1050,7 @@ fun MainScreen(
                                     isAddingDevice = false
                                     addDeviceReturnState = null
                                     isScanning = false
-                                    updateIpAddress("${device.ip}:$port")
+                                    updateIpAddress(formatReceiverAddress(device, port))
                                     if (isConnected) {
                                         val passwordDraft = airPlay2PasswordDrafts[deviceAddress]
                                         val missingAccess = protocol == AirPlayProtocol.AIRPLAY_2 &&
@@ -1184,7 +1184,7 @@ fun MainScreen(
                                     knownDevices = prefsManager.getKnownAirPlayDevices(currentSsid)
                                     isAddingDevice = false
                                     addDeviceReturnState = null
-                                    updateIpAddress("${selected.ip}:$port")
+                                    updateIpAddress(formatReceiverAddress(selected, port))
                                     isScanning = false
                                     val address = preferredReceiverAddress(selected)
                                     if (isConnected) {
